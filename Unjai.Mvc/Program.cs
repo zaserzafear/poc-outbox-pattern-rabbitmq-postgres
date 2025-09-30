@@ -1,4 +1,5 @@
-using Unjai.Platform.ServiceDefaults;
+using Unjai.Application;
+using Unjai.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
@@ -10,6 +11,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddJwtAuthentication(config => configuration.GetRequiredSection("Jwt").Bind(config));
+
+builder.Services.AddApplicationExtension();
+builder.Services.AddRepositoriesExtension();
 
 var app = builder.Build();
 

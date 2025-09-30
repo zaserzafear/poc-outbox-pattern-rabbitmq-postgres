@@ -1,7 +1,8 @@
 using System.Reflection;
 using Asp.Versioning;
 using Unjai.Api;
-using Unjai.Platform.ServiceDefaults;
+using Unjai.Application;
+using Unjai.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
@@ -13,6 +14,9 @@ builder.AddServiceDefaults();
 builder.Services.AddControllers();
 
 builder.Services.AddJwtAuthentication(config => configuration.GetRequiredSection("Jwt").Bind(config));
+
+builder.Services.AddApplicationExtension();
+builder.Services.AddRepositoriesExtension();
 
 builder.Services.AddApiVersioning(options =>
 {

@@ -3,10 +3,15 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Unjai.Platform.ServiceDefaults;
+namespace Unjai.Application;
 
-public static class JwtExtension
+public static class Extensions
 {
+    public static void AddApplicationExtension(this IServiceCollection services)
+    {
+        services.AddScoped<Services.Auth.v1.AuthService>();
+    }
+
     public static void AddJwtAuthentication(this IServiceCollection services, Action<JwtSetting> configure)
     {
         var setting = new JwtSetting();
@@ -33,7 +38,20 @@ public static class JwtExtension
                 ValidateAudience = true,
                 ValidAudience = setting.Audience,
                 ValidateLifetime = true,
-                ClockSkew = TimeSpan.FromSeconds(setting.ClockSkew)
+                ClockSkew = TimeSpan.FromSeconds(setting.ClockSkew),
+            };
+
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    if (context.Request.Cookies.ContainsKey("AccessToken"))
+                    {
+                        context.Token = context.Request.Cookies["AccessToken"];
+                    }
+
+                    return Task.CompletedTask;
+                }
             };
         });
 
@@ -48,5 +66,8 @@ public class JwtSetting
     public string Secret { get; set; } = string.Empty;
     public double ExpireMinutes { get; set; }
     public double ClockSkew { get; set; }
-    public string RoleClaimType { get; } = "role"; // Default role claim type
+    public string RoleClaimType { get; } = "role";
+    public string DisplayNameClaimType { get; } = "displayName";
+    public string AccessTokenCookieName { get; } = "AccessToken";
+    public string RefreshTokenCookieName { get; } = "RefreshToken";
 }

@@ -1,5 +1,24 @@
 ﻿@using System.Security.Claims
-@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.Extensions.Options
+@using Unjai.Application
+@inject IOptions<JwtSetting> JwtOptions
+@{
+    bool isAuthenticated = User?.Identity?.IsAuthenticated == true;
+
+    string? displayName = null;
+    if (isAuthenticated)
+    {
+        var claimType = JwtOptions.Value.DisplayNameClaimType;
+
+        displayName = User?.FindFirst(claimType)?.Value;
+
+        if (string.IsNullOrEmpty(displayName))
+            displayName = User?.FindFirst(ClaimTypes.Name)?.Value;
+
+        if (string.IsNullOrEmpty(displayName))
+            displayName = User?.Identity?.Name;
+    }
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -7,56 +26,57 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Unjai.Mvc</title>
+
+    <!-- Bootstrap -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Unjai.Mvc.styles.css" asp-append-version="true" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm shadow-sm">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Unjai.Mvc</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <!-- Brand -->
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door-fill"></i> Unjai.Mvc
+                </a>
+
+                <!-- Mobile toggle -->
+                <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
+                        aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
 
-                    <!-- Login / User dropdown -->
-                    <ul class="navbar-nav">
-                        @{
-                            var user = HttpContextAccessor?.HttpContext?.User;
-                            var isAuthenticated = user?.Identity?.IsAuthenticated ?? false;
-                            var displayName = isAuthenticated ? user?.FindFirst("DisplayName")?.Value : null;
-                        }
+                <!-- Navbar content -->
+                <div class="collapse navbar-collapse" id="navbarResponsive">
+                    <ul class="navbar-nav"></ul> <!-- left empty -->
+                    <!-- Right nav: Privacy + Login/Profile -->
+                    <ul class="navbar-nav d-flex align-items-center gap-2 ms-auto">
+                        <li class="nav-item">
+                            <a class="btn btn-navbar btn-privacy" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
 
                         @if (!isAuthenticated)
                         {
                             <li class="nav-item">
-                                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
+                                <a class="btn btn-navbar btn-login-cta" asp-controller="Auth" asp-action="Login">Login</a>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    @displayName
+                                <a class="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i> @displayName
                                 </a>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                    <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a></li>
-                                    <li><hr class="dropdown-divider" /></li>
+                                <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <form method="post" asp-area="" asp-controller="Auth" asp-action="Logout">
-                                            <button type="submit" class="dropdown-item">Logout</button>
-                                        </form>
+                                        <a class="dropdown-item" asp-controller="Auth" asp-action="Profile">Profile</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Auth" asp-action="Logout">Logout</a>
                                     </li>
                                 </ul>
                             </li>
@@ -67,44 +87,20 @@
         </nav>
     </header>
 
-    <!-- Modal Login -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="loginModalLabel">Login</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form method="post" asp-area="" asp-controller="Auth" asp-action="Login">
-                        <div class="mb-3">
-                            <label for="inputEmail" class="form-label">Email address</label>
-                            <input type="email" class="form-control" id="inputEmail" name="email" placeholder="Enter email" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="inputPassword" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="inputPassword" name="password" placeholder="Password" required>
-                        </div>
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary">Login</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="container">
+    <div class="container mt-4">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer text-center">
         <div class="container">
-            &copy; 2025 - Unjai.Mvc - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; @DateTime.UtcNow.Year - Unjai.Mvc |
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
+    <!-- Scripts -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

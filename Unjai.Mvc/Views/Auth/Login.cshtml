@@ -1,0 +1,58 @@
+﻿@model Unjai.Contracts.Auth.v1.LoginRequest
+
+@{
+    ViewData["Title"] = "Login - อุ่นใจ";
+}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4" style="background: #fdfdfd;">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold" style="color:#5c6bc0;">เข้าสู่ระบบ</h2>
+                    <p class="text-muted">ยินดีต้อนรับกลับสู่ <strong>อุ่นใจ</strong></p>
+                </div>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger text-center rounded-3">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form id="loginForm" method="post" asp-action="Login" asp-controller="Auth">
+                    <div class="mb-3">
+                        <label asp-for="Username" class="form-label">อีเมล</label>
+                        <input asp-for="Username" type="email" class="form-control form-control-lg rounded-3" placeholder="name@example.com" required />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label">รหัสผ่าน</label>
+                        <input asp-for="Password" type="password" class="form-control form-control-lg rounded-3" placeholder="••••••••" required />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid mb-2">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-3" style="background-color:#5c6bc0; border-color:#5c6bc0;">
+                            เข้าสู่ระบบ
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-2 mb-3">
+                        <a asp-controller="Auth" asp-action="ForgotPassword" class="small" style="color:#5c6bc0;">
+                            ลืมรหัสผ่าน?
+                        </a>
+                        <a asp-controller="Auth" asp-action="Register" class="small fw-semibold" style="color:#5c6bc0;">
+                            สมัครสมาชิกใหม่
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

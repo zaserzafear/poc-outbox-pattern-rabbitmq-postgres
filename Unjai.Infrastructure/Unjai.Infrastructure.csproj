@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Unjai.Contracts\Unjai.Contracts.csproj" />
+    <ProjectReference Include="..\Unjai.Domain\Unjai.Domain.csproj" />
+  </ItemGroup>
+</Project>

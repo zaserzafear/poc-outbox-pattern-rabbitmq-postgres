@@ -1,0 +1,101 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35728.132
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Mvc", "Unjai.Mvc\Unjai.Mvc.csproj", "{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		Directory.Build.props = Directory.Build.props
+		Directory.Packages.props = Directory.Packages.props
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Api", "Unjai.Api\Unjai.Api.csproj", "{97594842-E228-49A1-BEC2-D496896995C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Platform.AppHost", "Unjai.Platform.AppHost\Unjai.Platform.AppHost.csproj", "{D1575050-374E-4F64-9159-9704252F6DA5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Platform.ServiceDefaults", "Unjai.Platform.ServiceDefaults\Unjai.Platform.ServiceDefaults.csproj", "{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.WorkerService.Outbox", "Unjai.WorkerService.Outbox\Unjai.WorkerService.Outbox.csproj", "{6328C350-2D5B-10B0-D5E5-B8F38622156B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Application", "Unjai.Application\Unjai.Application.csproj", "{24735568-1EDE-4D2F-9F77-DB5C998D9CB6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01-Presentation", "01-Presentation", "{A5455D06-12BC-4D23-90B1-B485AC568BB6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02-Application", "02-Application", "{7162E1E4-4FD6-4DCD-B06D-AFEF7A41A17E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03-Domain", "03-Domain", "{F8D97773-64CA-44F9-9A49-C125C01B288B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04-Infrastructure", "04-Infrastructure", "{F3B20D7D-12DA-4485-BA9A-12E537F690A0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "05-Contracts", "05-Contracts", "{D3BA7DF8-FD6B-4685-9E82-2255E9844340}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Contracts", "Unjai.Contracts\Unjai.Contracts.csproj", "{790F445A-3BE9-4351-B995-EFF6D430088E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Domain", "Unjai.Domain\Unjai.Domain.csproj", "{588FA87F-35C9-439C-82CA-3D70C594AC0D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Infrastructure", "Unjai.Infrastructure\Unjai.Infrastructure.csproj", "{E27D73E0-B864-455C-A166-6DED4ACE0358}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{97594842-E228-49A1-BEC2-D496896995C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97594842-E228-49A1-BEC2-D496896995C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97594842-E228-49A1-BEC2-D496896995C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97594842-E228-49A1-BEC2-D496896995C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1575050-374E-4F64-9159-9704252F6DA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1575050-374E-4F64-9159-9704252F6DA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1575050-374E-4F64-9159-9704252F6DA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1575050-374E-4F64-9159-9704252F6DA5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6328C350-2D5B-10B0-D5E5-B8F38622156B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6328C350-2D5B-10B0-D5E5-B8F38622156B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6328C350-2D5B-10B0-D5E5-B8F38622156B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6328C350-2D5B-10B0-D5E5-B8F38622156B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{24735568-1EDE-4D2F-9F77-DB5C998D9CB6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{24735568-1EDE-4D2F-9F77-DB5C998D9CB6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24735568-1EDE-4D2F-9F77-DB5C998D9CB6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{24735568-1EDE-4D2F-9F77-DB5C998D9CB6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{790F445A-3BE9-4351-B995-EFF6D430088E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{790F445A-3BE9-4351-B995-EFF6D430088E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{790F445A-3BE9-4351-B995-EFF6D430088E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{790F445A-3BE9-4351-B995-EFF6D430088E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{588FA87F-35C9-439C-82CA-3D70C594AC0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{588FA87F-35C9-439C-82CA-3D70C594AC0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{588FA87F-35C9-439C-82CA-3D70C594AC0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{588FA87F-35C9-439C-82CA-3D70C594AC0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{ED2FA3DE-3E5A-4EDC-95E2-E582D740EFA4} = {A5455D06-12BC-4D23-90B1-B485AC568BB6}
+		{97594842-E228-49A1-BEC2-D496896995C2} = {A5455D06-12BC-4D23-90B1-B485AC568BB6}
+		{D1575050-374E-4F64-9159-9704252F6DA5} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{CBAA4B06-6B52-CBF9-C11B-EA1F85A701E1} = {7162E1E4-4FD6-4DCD-B06D-AFEF7A41A17E}
+		{6328C350-2D5B-10B0-D5E5-B8F38622156B} = {7162E1E4-4FD6-4DCD-B06D-AFEF7A41A17E}
+		{24735568-1EDE-4D2F-9F77-DB5C998D9CB6} = {7162E1E4-4FD6-4DCD-B06D-AFEF7A41A17E}
+		{790F445A-3BE9-4351-B995-EFF6D430088E} = {D3BA7DF8-FD6B-4685-9E82-2255E9844340}
+		{588FA87F-35C9-439C-82CA-3D70C594AC0D} = {F8D97773-64CA-44F9-9A49-C125C01B288B}
+		{E27D73E0-B864-455C-A166-6DED4ACE0358} = {F3B20D7D-12DA-4485-BA9A-12E537F690A0}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {459C4670-F1F2-430B-96CC-0FC99DE4CEAF}
+	EndGlobalSection
+EndGlobal

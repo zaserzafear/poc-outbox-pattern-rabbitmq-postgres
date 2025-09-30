@@ -1,0 +1,6 @@
+@Unjai.Api_HostAddress = http://localhost:5127
+
+GET {{Unjai.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,5 +1,9 @@
+using System.Globalization;
+using System.Net;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
@@ -124,6 +128,28 @@ public static class Extensions
         {
             Predicate = static r => r.Tags.Contains("live")
         });
+
+
+        var forwardOptions = new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+        };
+
+        // Load known networks from configuration
+        var knownNetworks = app.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? Array.Empty<string>();
+        foreach (var cidr in knownNetworks)
+        {
+            var parts = cidr.Split('/');
+            if (parts.Length != 2)
+                continue;
+
+            var networkAddress = IPAddress.Parse(parts[0]);
+            var prefixLength = int.Parse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture);
+
+            forwardOptions.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(networkAddress, prefixLength));
+        }
+
+        app.UseForwardedHeaders(forwardOptions);
 
         return app;
     }

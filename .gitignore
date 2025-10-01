@@ -54,3 +54,5 @@ TestResult.xml
 nunit-*.xml
 .vs
 Unjai.Platform.Infrastructure/.container
+Unjai.Platform.Infrastructure/pgadmin-passwd.txt
+Unjai.Platform.Infrastructure/postgres-passwd.txt

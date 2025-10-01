@@ -13,7 +13,11 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddJwtAuthentication(config => configuration.GetRequiredSection("Jwt").Bind(config));
 
 builder.Services.AddApplicationExtension();
-builder.Services.AddRepositoriesExtension();
+builder.Services.AddInfrastructureExtension(options =>
+{
+    options.PostgreSqlConnectionString = configuration.GetConnectionString("UnjaiDb")
+        ?? throw new InvalidOperationException("Connection string 'UnjaiDb' is missing.");
+});
 
 var app = builder.Build();
 

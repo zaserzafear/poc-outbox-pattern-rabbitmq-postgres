@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:18.0
+    hostname: postgres
+    shm_size: 128mb
+    restart: unless-stopped
+    ports:
+      - 5432:5432
+    volumes:
+      - ./.container/pg-data:/var/lib/postgresql
+    environment:
+      TZ: Asia/Bangkok
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-passwd
+      POSTGRES_USER: unjai
+      POSTGRES_DB: unjai-platform
+    secrets:
+      - postgres-passwd
+
+  pgadmin:
+    image: dpage/pgadmin4
+    hostname: pgadmin
+    # restart: unless-stopped
+    ports:
+      - 5050:80
+    volumes:
+      - ./.container/pgadmin-data:/var/lib/pgadmin
+    environment:
+      TZ: Asia/Bangkok
+      PGADMIN_DEFAULT_EMAIL: unjai@example.com
+      PGADMIN_DEFAULT_PASSWORD_FILE: /run/secrets/pgadmin-passwd
+    secrets:
+      - pgadmin-passwd
+
+secrets:
+  postgres-passwd:
+    file: ./postgres-passwd.txt
+  pgadmin-passwd:
+    file: ./pgadmin-passwd.txt

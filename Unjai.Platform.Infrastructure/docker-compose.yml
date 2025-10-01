@@ -33,6 +33,6 @@ services:
 
 secrets:
   postgres-passwd:
-    file: ./postgres-passwd.txt
+    file: ./.secret/postgres-passwd.txt
   pgadmin-passwd:
-    file: ./pgadmin-passwd.txt
+    file: ./.secret/pgadmin-passwd.txt

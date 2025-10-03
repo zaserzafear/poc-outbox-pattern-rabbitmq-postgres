@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Unjai.Contracts.Messaging;
 using Unjai.Domain.Interfaces.Repositories;
 using Unjai.Infrastructure.Configurations;
 using Unjai.Infrastructure.Database;
+using Unjai.Infrastructure.Messaging;
 using Unjai.Infrastructure.Repositories;
 
 namespace Unjai.Infrastructure;
@@ -36,5 +38,10 @@ public static class Extensions
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsersRepository, UsersRepository>();
+    }
+
+    public static void AddMessagingExtension(this IServiceCollection services)
+    {
+        services.AddSingleton<IMessagePublisher, MockMessagePublisher>();
     }
 }

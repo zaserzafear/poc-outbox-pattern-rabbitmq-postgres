@@ -18,8 +18,8 @@ public sealed class OutboxBackgroundService : BackgroundService
         _serviceScopeFactory = serviceScopeFactory;
 
         //_outboxProcessorFrequency = 5;
-        _maxParallelism = 5;
-        _totalIterations = 0;
+        _maxParallelism = 1;
+        _totalIterations = 6;
         _totalProcessedMessage = 0;
     }
 
@@ -80,7 +80,7 @@ public sealed class OutboxBackgroundService : BackgroundService
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                _logger.LogInformation("Processing cancelled at iteration {Iteration}", iterationCount);
+                _logger.LogError("Processing cancelled at iteration {Iteration}", iterationCount);
             }
             catch (Exception ex)
             {
@@ -89,7 +89,7 @@ public sealed class OutboxBackgroundService : BackgroundService
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
 
-            // await Task.Delay(TimeSpan.FromSeconds(_outboxProcessorFrequency), stoppingToken);
+            //await Task.Delay(TimeSpan.FromSeconds(_outboxProcessorFrequency), stoppingToken);
         }
     }
 

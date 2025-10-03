@@ -14,7 +14,15 @@ builder.Services.AddSingleton(_ =>
     return new NpgsqlDataSourceBuilder(connectionString).Build();
 });
 
-builder.Services.AddMessagingExtension();
+var azureServiceBusConnectionString = configuration
+    .GetSection("ServiceBusSettings")
+    .GetValue<string>("ConnectionString")
+    ?? throw new InvalidOperationException("ServiceBusSettings 'ConnectionString' is missing.");
+var queueName = configuration
+    .GetSection("ServiceBusSettings")
+    .GetValue<string>("QueueName")
+    ?? throw new InvalidOperationException("ServiceBusSettings 'QueueName' is missing.");
+builder.Services.AddMessagingExtension(azureServiceBusConnectionString, queueName);
 
 builder.Services.AddSingleton<DatabaseInitializer>();
 builder.Services.AddScoped<OutboxProcessor>();

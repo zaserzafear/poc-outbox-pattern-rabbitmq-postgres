@@ -1,7 +1,5 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Globalization;
-using System.Text.Json;
 using Dapper;
 using Npgsql;
 using Unjai.Contracts.Messaging;
@@ -11,8 +9,6 @@ namespace Unjai.WorkerService.Outbox;
 
 internal sealed class OutboxProcessor
 {
-    private static readonly ConcurrentDictionary<string, Type> _typeCache = new();
-
     private readonly ILogger<OutboxProcessor> _logger;
     private readonly NpgsqlDataSource _dataSource;
     private readonly IMessagePublisher _messagePublisher;
@@ -144,10 +140,7 @@ internal sealed class OutboxProcessor
     {
         try
         {
-            var messageType = GetOrAddMessageType(outboxMessage.Type);
-            var deserializedMessage = JsonSerializer.Deserialize(outboxMessage.Content, messageType)!;
-
-            await messagePublisher.PublishAsync(outboxMessage.Type, deserializedMessage, stoppingToken);
+            await messagePublisher.PublishAsync(outboxMessage.Type, outboxMessage.Content, stoppingToken);
 
             updateQueue.Enqueue(new OutboxUpdate
             {
@@ -164,13 +157,6 @@ internal sealed class OutboxProcessor
                 Error = ex.ToString()
             });
         }
-    }
-
-    private static Type GetOrAddMessageType(string typeName)
-    {
-        return _typeCache.GetOrAdd(
-            typeName,
-            name => Unjai.Contracts.AssemblyReference.Assembly.GetType(name)!);
     }
 
     private struct OutboxUpdate

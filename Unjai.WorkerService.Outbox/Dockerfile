@@ -16,6 +16,7 @@ COPY ["Unjai.WorkerService.Outbox/Unjai.WorkerService.Outbox.csproj", "Unjai.Wor
 COPY ["Unjai.Application/Unjai.Application.csproj", "Unjai.Application/"]
 COPY ["Unjai.Contracts/Unjai.Contracts.csproj", "Unjai.Contracts/"]
 COPY ["Unjai.Domain/Unjai.Domain.csproj", "Unjai.Domain/"]
+COPY ["Unjai.Infrastructure/Unjai.Infrastructure.csproj", "Unjai.Infrastructure/"]
 COPY ["Unjai.Platform.ServiceDefaults/Unjai.Platform.ServiceDefaults.csproj", "Unjai.Platform.ServiceDefaults/"]
 RUN dotnet restore "./Unjai.WorkerService.Outbox/Unjai.WorkerService.Outbox.csproj"
 COPY . .

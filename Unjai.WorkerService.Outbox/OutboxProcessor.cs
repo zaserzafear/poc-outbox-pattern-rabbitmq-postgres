@@ -27,10 +27,6 @@ internal sealed class OutboxProcessor
         _logger = logger;
 
         _batchSize = configuration.GetSection("OutboxMessage").GetValue<int>("ReadDbBatchSize");
-        if (_batchSize <= 0)
-        {
-            _batchSize = 50;
-        }
 
         _dataSource = dataSource;
         _messagePublisher = messagePublisher;
@@ -56,7 +52,7 @@ internal sealed class OutboxProcessor
             FOR UPDATE SKIP LOCKED;
             """,
             new { BatchSize = _batchSize },
-            transaction: transaction)).AsList();
+            transaction: transaction)).ToList();
         var queryTime = stepStopwatch.ElapsedMilliseconds;
 
         if (outboxMessages.Count == 0)
@@ -66,7 +62,7 @@ internal sealed class OutboxProcessor
         }
 
         // 2. Publish in parallel
-        var updateQueue = new ConcurrentBag<OutboxUpdate>();
+        var updateQueue = new ConcurrentQueue<OutboxUpdate>();
         stepStopwatch.Restart();
         var publishTasks = outboxMessages.Select(m =>
             PublishMessage(m, updateQueue, _messagePublisher, stoppingToken));
@@ -132,7 +128,7 @@ internal sealed class OutboxProcessor
 
     private static async Task PublishMessage(
         OutboxMessageDto outboxMessage,
-        IProducerConsumerCollection<OutboxUpdate> updateCollection,
+        ConcurrentQueue<OutboxUpdate> updateQueue,
         IMessagePublisher messagePublisher,
         CancellationToken stoppingToken
         )
@@ -144,18 +140,18 @@ internal sealed class OutboxProcessor
 
             await messagePublisher.PublishAsync(outboxMessage.Type, deserializedMessage, stoppingToken);
 
-            updateCollection.TryAdd(new OutboxUpdate
+            updateQueue.Enqueue(new OutboxUpdate
             {
                 Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.UtcNow
+                ProcessedOnUtc = DateTime.Now
             });
         }
         catch (Exception ex)
         {
-            updateCollection.TryAdd(new OutboxUpdate
+            updateQueue.Enqueue(new OutboxUpdate
             {
                 Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.UtcNow,
+                ProcessedOnUtc = DateTime.Now,
                 Error = ex.ToString()
             });
         }

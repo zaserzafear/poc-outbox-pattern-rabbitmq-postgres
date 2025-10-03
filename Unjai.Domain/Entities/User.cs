@@ -1,6 +1,8 @@
-﻿namespace Unjai.Domain.Entities;
+﻿using Unjai.Domain.Primitives;
 
-public class User
+namespace Unjai.Domain.Entities;
+
+public class User : EntityBase
 {
     public Guid Id { get; set; }
     public string Email { get; set; } = string.Empty;

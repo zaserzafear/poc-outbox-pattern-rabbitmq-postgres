@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Unjai.Contracts.Auth.v1;
+using Unjai.Contracts.Events.Users;
 using Unjai.Domain.Entities;
 using Unjai.Domain.Interfaces.Repositories;
 
@@ -12,11 +13,15 @@ namespace Unjai.Application.Services.Auth.v1;
 public sealed class AuthService
 {
     private readonly IUsersRepository usersRepository;
+    private readonly IUnitOfWork unitOfWork;
     private readonly JwtSetting jwtSetting;
 
-    public AuthService(IUsersRepository usersRepository, IOptions<JwtSetting> jwtOptions)
+    public AuthService(IUsersRepository usersRepository,
+        IUnitOfWork unitOfWork,
+        IOptions<JwtSetting> jwtOptions)
     {
         this.usersRepository = usersRepository;
+        this.unitOfWork = unitOfWork;
         jwtSetting = jwtOptions.Value;
     }
 
@@ -27,6 +32,9 @@ public sealed class AuthService
         {
             return null;
         }
+
+        unitOfWork.AddOutboxMessage(new LoginIntegrationEvent(user.Id, user.Email, DateTime.UtcNow));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var accessToken = GenerateJwt(user);
         var refreshToken = Convert.ToBase64String(Guid.NewGuid().ToByteArray());

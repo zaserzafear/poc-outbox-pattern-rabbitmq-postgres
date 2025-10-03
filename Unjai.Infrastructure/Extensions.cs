@@ -34,6 +34,7 @@ public static class Extensions
 
     private static void AddRepositoriesExtension(this IServiceCollection services)
     {
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsersRepository, UsersRepository>();
     }
 }

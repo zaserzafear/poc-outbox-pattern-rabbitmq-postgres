@@ -19,7 +19,7 @@ services:
   pgadmin:
     image: dpage/pgadmin4
     hostname: pgadmin
-    # restart: unless-stopped
+    restart: unless-stopped
     ports:
       - 5050:80
     volumes:

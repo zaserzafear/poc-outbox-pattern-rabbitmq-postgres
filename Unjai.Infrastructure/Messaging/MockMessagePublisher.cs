@@ -12,10 +12,9 @@ internal sealed class MockMessagePublisher : IMessagePublisher
         _logger = logger;
     }
 
-    public Task PublishAsync(string messageType, object message, CancellationToken cancellationToken = default)
+    public async Task PublishAsync(string messageType, object message, CancellationToken cancellationToken = default)
     {
         _logger.LogTrace("Published message of type {Type}: {Message}", messageType, message);
-
-        return Task.CompletedTask;
+        await Task.Delay(50, cancellationToken);
     }
 }

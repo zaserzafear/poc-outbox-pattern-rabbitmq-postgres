@@ -20,7 +20,7 @@ public sealed class OutboxBackgroundService : BackgroundService
         //_outboxProcessorFrequency = 5;
 
         _maxParallelism = configuration.GetSection("OutboxMessage").GetValue<int>("MaxParallelism");
-        _totalIterations = 6;
+        _totalIterations = 0;
         _totalProcessedMessage = 0;
     }
 

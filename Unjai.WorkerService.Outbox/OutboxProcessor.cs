@@ -143,7 +143,7 @@ internal sealed class OutboxProcessor
             updateQueue.Enqueue(new OutboxUpdate
             {
                 Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.Now
+                ProcessedOnUtc = DateTime.UtcNow
             });
         }
         catch (Exception ex)
@@ -151,7 +151,7 @@ internal sealed class OutboxProcessor
             updateQueue.Enqueue(new OutboxUpdate
             {
                 Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.Now,
+                ProcessedOnUtc = DateTime.UtcNow,
                 Error = ex.ToString()
             });
         }

@@ -64,9 +64,18 @@ internal sealed class OutboxProcessor
         // 2. Publish in parallel
         var updateQueue = new ConcurrentQueue<OutboxUpdate>();
         stepStopwatch.Restart();
-        var publishTasks = outboxMessages.Select(m =>
-            PublishMessage(m, updateQueue, _messagePublisher, stoppingToken));
-        await Task.WhenAll(publishTasks);
+        var parallelOptions = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = 8, // config
+            CancellationToken = stoppingToken
+        };
+        await Parallel.ForEachAsync(
+            outboxMessages,              // IEnumerable<OutboxMessageDto>
+            parallelOptions,             // ParallelOptions
+            async (message, token) =>    // lambda
+            {
+                await PublishMessage(message, updateQueue, _messagePublisher, token);
+            });
         var publishTime = stepStopwatch.ElapsedMilliseconds;
 
         // 3. Bulk update with COPY + UPDATE

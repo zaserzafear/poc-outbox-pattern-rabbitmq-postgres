@@ -22,11 +22,7 @@ internal sealed class OutboxProcessor
         _logger = logger;
         _dataSource = dataSource;
 
-        _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 100);
-        var queueName = configuration
-            .GetSection("ServiceBusSettings")
-            .GetValue<string>("QueueName")
-            ?? throw new InvalidOperationException("ServiceBusSettings 'QueueName' is missing.");
+        _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 500);
     }
 
     public async Task<int> ExecuteAsync(CancellationToken stoppingToken = default)

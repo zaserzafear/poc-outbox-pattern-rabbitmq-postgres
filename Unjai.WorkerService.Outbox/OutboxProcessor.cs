@@ -34,6 +34,8 @@ internal sealed class OutboxProcessor
         await using var connection = await _dataSource.OpenConnectionAsync(stoppingToken);
         await using var transaction = await connection.BeginTransactionAsync(stoppingToken);
 
+        stepStopwatch.Restart();
+
         // Step 1. Claim batch of messages
         var outboxMessages = (await connection.QueryAsync<OutboxMessageDto>(
             """

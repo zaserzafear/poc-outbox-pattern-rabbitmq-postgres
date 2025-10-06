@@ -1,5 +1,5 @@
+using Azure.Messaging.ServiceBus;
 using Npgsql;
-using Unjai.Infrastructure;
 using Unjai.WorkerService.Outbox;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -18,11 +18,7 @@ var azureServiceBusConnectionString = configuration
     .GetSection("ServiceBusSettings")
     .GetValue<string>("ConnectionString")
     ?? throw new InvalidOperationException("ServiceBusSettings 'ConnectionString' is missing.");
-var queueName = configuration
-    .GetSection("ServiceBusSettings")
-    .GetValue<string>("QueueName")
-    ?? throw new InvalidOperationException("ServiceBusSettings 'QueueName' is missing.");
-builder.Services.AddMessagingExtension(azureServiceBusConnectionString, queueName);
+builder.Services.AddSingleton<ServiceBusClient>(provider => new ServiceBusClient(azureServiceBusConnectionString));
 
 builder.Services.AddSingleton<DatabaseInitializer>();
 builder.Services.AddScoped<OutboxProcessor>();

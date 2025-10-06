@@ -1,8 +1,8 @@
 ﻿using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using Dapper;
 using Npgsql;
-using Unjai.Contracts.Messaging;
 using Unjai.Domain.Dtos;
 
 namespace Unjai.WorkerService.Outbox;
@@ -11,24 +11,25 @@ internal sealed class OutboxProcessor
 {
     private readonly ILogger<OutboxProcessor> _logger;
     private readonly NpgsqlDataSource _dataSource;
-    private readonly IMessagePublisher _messagePublisher;
 
-    private readonly int _batchSize;
+    private readonly int _readDbBatchSize;
 
-    public OutboxProcessor(ILogger<OutboxProcessor> logger,
+    public OutboxProcessor(
+        ILogger<OutboxProcessor> logger,
         IConfiguration configuration,
-        NpgsqlDataSource dataSource,
-        IMessagePublisher messagePublisher)
+        NpgsqlDataSource dataSource)
     {
         _logger = logger;
-
-        _batchSize = configuration.GetSection("OutboxMessage").GetValue<int>("ReadDbBatchSize");
-
         _dataSource = dataSource;
-        _messagePublisher = messagePublisher;
+
+        _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 100);
+        var queueName = configuration
+            .GetSection("ServiceBusSettings")
+            .GetValue<string>("QueueName")
+            ?? throw new InvalidOperationException("ServiceBusSettings 'QueueName' is missing.");
     }
 
-    public async Task<int> Execute(CancellationToken stoppingToken = default)
+    public async Task<int> ExecuteAsync(CancellationToken stoppingToken = default)
     {
         var totalStopwatch = Stopwatch.StartNew();
         var stepStopwatch = new Stopwatch();
@@ -36,7 +37,7 @@ internal sealed class OutboxProcessor
         await using var connection = await _dataSource.OpenConnectionAsync(stoppingToken);
         await using var transaction = await connection.BeginTransactionAsync(stoppingToken);
 
-        // 1. Claim batch of messages
+        // Step 1. Claim batch of messages
         stepStopwatch.Restart();
         var outboxMessages = (await connection.QueryAsync<OutboxMessageDto>(
             """
@@ -47,8 +48,9 @@ internal sealed class OutboxProcessor
             LIMIT @BatchSize
             FOR UPDATE SKIP LOCKED;
             """,
-            new { BatchSize = _batchSize },
+            new { BatchSize = _readDbBatchSize },
             transaction: transaction)).ToList();
+
         var queryTime = stepStopwatch.ElapsedMilliseconds;
 
         if (outboxMessages.Count == 0)
@@ -57,39 +59,51 @@ internal sealed class OutboxProcessor
             return 0;
         }
 
-        // 2. Publish in parallel
+        // Step 2. publish batches to messaing and store updateQueue
         var updateQueue = new ConcurrentQueue<OutboxUpdate>();
         stepStopwatch.Restart();
-        var parallelOptions = new ParallelOptions
+
+        foreach (var outboxMessage in outboxMessages)
         {
-            MaxDegreeOfParallelism = 8, // config
-            CancellationToken = stoppingToken
-        };
-        await Parallel.ForEachAsync(
-            outboxMessages,              // IEnumerable<OutboxMessageDto>
-            parallelOptions,             // ParallelOptions
-            async (message, token) =>    // lambda
+            try
             {
-                await PublishMessage(message, updateQueue, _messagePublisher, token);
-            });
+                updateQueue.Enqueue(new OutboxUpdate
+                {
+                    Id = outboxMessage.Id,
+                    ProcessedOnUtc = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                updateQueue.Enqueue(new OutboxUpdate
+                {
+                    Id = outboxMessage.Id,
+                    ProcessedOnUtc = DateTime.UtcNow,
+                    Error = ex.ToString()
+                });
+
+                _logger.LogError(ex, "Failed to publish batch. {Error}", ex.ToString());
+            }
+        }
+
+
         var publishTime = stepStopwatch.ElapsedMilliseconds;
 
-        // 3. Bulk update with COPY + UPDATE
+        // Step 3. Bulk update processed messages
         stepStopwatch.Restart();
         if (!updateQueue.IsEmpty)
         {
-            await BulkUpdate(connection, transaction, updateQueue.ToList(), stoppingToken);
+            await BulkUpdate(connection, transaction, updateQueue, stoppingToken);
         }
+
         var updateTime = stepStopwatch.ElapsedMilliseconds;
 
         await transaction.CommitAsync(stoppingToken);
-
         totalStopwatch.Stop();
-        var totalTime = totalStopwatch.ElapsedMilliseconds;
 
         _logger.LogInformation(
-            "Outbox processing completed. Total time: {TotalTime}ms, Query time: {QueryTime}, Publish time: {PublishTime}, Update time: {UpdateTime}, Messages processed: {MessagesProcessed}",
-            totalTime, queryTime, publishTime, updateTime, outboxMessages.Count);
+            "Outbox batch done: {Count} messages | Query: {QueryTime}ms | Publish: {PublishTime}ms | Update: {UpdateTime}ms | Total: {TotalTime}ms",
+            outboxMessages.Count, queryTime, publishTime, updateTime, totalStopwatch.ElapsedMilliseconds);
 
         return outboxMessages.Count;
     }
@@ -97,66 +111,40 @@ internal sealed class OutboxProcessor
     private static async Task BulkUpdate(
         NpgsqlConnection connection,
         NpgsqlTransaction transaction,
-        List<OutboxUpdate> updates,
+        ConcurrentQueue<OutboxUpdate> updateQueue,
         CancellationToken token)
     {
-        // Create temp table for updates
+        var updateSql = """
+            UPDATE outbox_messages
+            SET processed_on_utc = v.processed_on_utc,
+                error = v.error
+            FROM (VALUES
+                {0}
+            ) AS v(id, processed_on_utc, error)
+            WHERE outbox_messages.id = v.id::uuid
+            """;
+
+        var updates = updateQueue.ToList();
+        var valuesList = string.Join(",",
+            updateQueue.Select((_, i) => $"(@Id{i}, @ProcessedOn{i}, @Error{i})"));
+
+        var parameters = new DynamicParameters();
+        for (int i = 0; i < updateQueue.Count; i++)
+        {
+            parameters.Add($"Id{i}", updates[i].Id.ToString());
+            parameters.Add($"ProcessedOn{i}", updates[i].ProcessedOnUtc);
+            parameters.Add($"Error{i}", updates[i].Error);
+        }
+
+        var formattedSql = string.Format(
+            CultureInfo.InvariantCulture,
+            updateSql,
+            valuesList);
+
         await connection.ExecuteAsync(
-            "CREATE TEMP TABLE tmp_updates (id uuid, processed_on_utc timestamptz, error text) ON COMMIT DROP;",
+            formattedSql,
+            parameters,
             transaction: transaction);
-
-        await using (var writer = await connection.BeginBinaryImportAsync(
-            "COPY tmp_updates (id, processed_on_utc, error) FROM STDIN (FORMAT BINARY)", token))
-        {
-            foreach (var u in updates)
-            {
-                await writer.StartRowAsync(token);
-                await writer.WriteAsync(u.Id, NpgsqlTypes.NpgsqlDbType.Uuid, token);
-                await writer.WriteAsync(u.ProcessedOnUtc, NpgsqlTypes.NpgsqlDbType.TimestampTz, token);
-                await writer.WriteAsync(u.Error, NpgsqlTypes.NpgsqlDbType.Text, token);
-            }
-
-            await writer.CompleteAsync(token);
-        }
-
-        // Apply updates in a single statement
-        await connection.ExecuteAsync(
-            """
-            UPDATE outbox_messages o
-            SET processed_on_utc = t.processed_on_utc,
-                error = t.error
-            FROM tmp_updates t
-            WHERE o.id = t.id;
-            """,
-            transaction: transaction);
-    }
-
-    private static async Task PublishMessage(
-        OutboxMessageDto outboxMessage,
-        ConcurrentQueue<OutboxUpdate> updateQueue,
-        IMessagePublisher messagePublisher,
-        CancellationToken stoppingToken
-        )
-    {
-        try
-        {
-            await messagePublisher.PublishAsync(outboxMessage.Type, outboxMessage.Content, stoppingToken);
-
-            updateQueue.Enqueue(new OutboxUpdate
-            {
-                Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.UtcNow
-            });
-        }
-        catch (Exception ex)
-        {
-            updateQueue.Enqueue(new OutboxUpdate
-            {
-                Id = outboxMessage.Id,
-                ProcessedOnUtc = DateTime.UtcNow,
-                Error = ex.ToString()
-            });
-        }
     }
 
     private struct OutboxUpdate

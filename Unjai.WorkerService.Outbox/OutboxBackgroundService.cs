@@ -4,30 +4,26 @@ public sealed class OutboxBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly ILogger<OutboxBackgroundService> _logger;
-
-    //private readonly int _outboxProcessorFrequency;
     private readonly int _maxParallelism;
     private int _totalIterations;
-    private int _totalProcessedMessage;
+    private int _totalProcessedMessages;
 
-    public OutboxBackgroundService(ILogger<OutboxBackgroundService> logger,
+    public OutboxBackgroundService(
+        ILogger<OutboxBackgroundService> logger,
         IServiceScopeFactory serviceScopeFactory,
         IConfiguration configuration)
     {
         _logger = logger;
         _serviceScopeFactory = serviceScopeFactory;
-
-        //_outboxProcessorFrequency = 5;
-
-        _maxParallelism = configuration.GetSection("OutboxMessage").GetValue<int>("MaxParallelism");
-        _totalIterations = 0;
-        _totalProcessedMessage = 0;
+        _maxParallelism = configuration.GetSection("OutboxMessage").GetValue<int>("MaxParallelism", 4);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, stoppingToken);
+
+        _logger.LogInformation("OutboxBackgroundService started with parallelism {Parallelism}", _maxParallelism);
 
         var parallelOptions = new ParallelOptions
         {
@@ -40,58 +36,49 @@ public sealed class OutboxBackgroundService : BackgroundService
             await Parallel.ForEachAsync(
                 Enumerable.Range(0, _maxParallelism),
                 parallelOptions,
-                async (_, token) =>
-                {
-                    await ProcessOutboxMessages(token);
-                });
+                async (_, token) => await ProcessLoopAsync(token));
         }
         catch (OperationCanceledException)
         {
-            _logger.LogError("OutboxBackgroundService cancelled.");
+            _logger.LogInformation("OutboxBackgroundService is shutting down...");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An error occurred in OutboxBackgroundService");
-        }
-        finally
-        {
-            _logger.LogInformation("OutboxBackgroundService finished...");
+            _logger.LogError(ex, "Fatal error in OutboxBackgroundService");
         }
     }
 
-    public async Task ProcessOutboxMessages(CancellationToken stoppingToken)
+    private async Task ProcessLoopAsync(CancellationToken stoppingToken)
     {
         using var scope = _serviceScopeFactory.CreateScope();
         var outboxProcessor = scope.ServiceProvider.GetRequiredService<OutboxProcessor>();
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            var iterationCount = Interlocked.Increment(ref _totalIterations);
-            _logger.LogInformation("Starting iteration {Iteration}", iterationCount);
-
+            var iteration = Interlocked.Increment(ref _totalIterations);
             try
             {
-                int processedMessages = await outboxProcessor.Execute(stoppingToken);
-                var totalProcessedMessages = Interlocked.Add(ref _totalProcessedMessage, processedMessages);
+                int processed = await outboxProcessor.ExecuteAsync(stoppingToken);
+                var total = Interlocked.Add(ref _totalProcessedMessages, processed);
+
+                if (processed == 0)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                }
 
                 _logger.LogInformation(
-                    "Iteration {Iteration} completed. Processed {ProcessedMessages}. Total processed: {TotalProcessedMessages}",
-                    iterationCount, processedMessages, totalProcessedMessages
-                );
+                    "Iteration {Iteration} done on thread {ThreadId}: Processed {Processed}, Total processed: {Total}",
+                    iteration, Environment.CurrentManagedThreadId, processed, total);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
-                _logger.LogError("Processing cancelled at iteration {Iteration}", iterationCount);
+                break;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while processing outbox messages at iteration {Iteration}", iterationCount);
-
+                _logger.LogError(ex, "Error at iteration {Iteration}", iteration);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
-
-            //await Task.Delay(TimeSpan.FromSeconds(_outboxProcessorFrequency), stoppingToken);
         }
     }
-
 }

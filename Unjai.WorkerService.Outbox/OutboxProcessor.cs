@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Data;
 using System.Diagnostics;
 using System.Globalization;
 using Dapper;
@@ -34,8 +35,7 @@ internal sealed class OutboxProcessor
         await using var transaction = await connection.BeginTransactionAsync(stoppingToken);
 
         // Step 1. Claim batch of messages
-        stepStopwatch.Restart();
-        var outboxMessages = (await connection.QueryAsync<OutboxMessageDto>(
+        var commandDefinition = new CommandDefinition(
             """
             SELECT id AS Id, type AS Type, content AS Content
             FROM outbox_messages
@@ -45,13 +45,22 @@ internal sealed class OutboxProcessor
             FOR UPDATE SKIP LOCKED;
             """,
             new { BatchSize = _readDbBatchSize },
-            transaction: transaction)).ToList();
+            transaction: transaction,
+            cancellationToken: stoppingToken);
 
+        await using var reader = await connection.ExecuteReaderAsync(
+            commandDefinition,
+            CommandBehavior.SequentialAccess);
+
+        var outboxMessages = reader.Parse<OutboxMessageDto>().ToList();
         var queryTime = stepStopwatch.ElapsedMilliseconds;
 
         if (outboxMessages.Count == 0)
         {
-            await transaction.CommitAsync(stoppingToken);
+            _logger.LogInformation(
+                "No outbox messages found. Query time: {QueryTime}ms | Total elapsed: {TotalTime}ms",
+                queryTime,
+                totalStopwatch.ElapsedMilliseconds);
             return 0;
         }
 

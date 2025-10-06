@@ -21,8 +21,14 @@ var host = builder.Build();
 
 using (var scope = host.Services.CreateScope())
 {
-    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
-    await initializer.Execute();
+    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    bool runInitializer = config.GetValue<bool>("OutboxMessage:Initializer");
+
+    if (runInitializer)
+    {
+        var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+        await initializer.Execute();
+    }
 }
 
 await host.RunAsync();

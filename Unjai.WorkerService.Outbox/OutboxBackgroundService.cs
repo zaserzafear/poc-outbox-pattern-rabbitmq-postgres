@@ -63,12 +63,18 @@ public sealed class OutboxBackgroundService : BackgroundService
 
                 if (processed == 0)
                 {
+                    _logger.LogInformation(
+                        "Iteration {Iteration} on thread {ThreadId}: No messages to process, waiting 5 seconds...",
+                        iteration, Environment.CurrentManagedThreadId);
+
                     await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
                 }
-
-                _logger.LogInformation(
-                    "Iteration {Iteration} done on thread {ThreadId}: Processed {Processed}, Total processed: {Total}",
-                    iteration, Environment.CurrentManagedThreadId, processed, total);
+                else
+                {
+                    _logger.LogInformation(
+                        "Iteration {Iteration} done on thread {ThreadId}: Processed {Processed}, Total processed: {Total}",
+                        iteration, Environment.CurrentManagedThreadId, processed, total);
+                }
             }
             catch (OperationCanceledException)
             {

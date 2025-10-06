@@ -19,10 +19,10 @@ builder.Services.AddHostedService<OutboxBackgroundService>();
 
 var host = builder.Build();
 
-//using (var scope = host.Services.CreateScope())
-//{
-//    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
-//    await initializer.Execute();
-//}
+using (var scope = host.Services.CreateScope())
+{
+    var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+    await initializer.Execute();
+}
 
 await host.RunAsync();

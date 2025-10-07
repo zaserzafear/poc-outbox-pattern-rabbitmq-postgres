@@ -56,11 +56,6 @@ internal sealed class RabbitMqPublisher : IMessagePublisher, IAsyncDisposable
         );
     }
 
-    public Task FlushAsync(CancellationToken cancellationToken = default)
-    {
-        return Task.CompletedTask;
-    }
-
     public async ValueTask DisposeAsync()
     {
         if (_channel != null)

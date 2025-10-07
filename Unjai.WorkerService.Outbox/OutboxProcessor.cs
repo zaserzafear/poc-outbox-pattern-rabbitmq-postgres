@@ -73,9 +73,6 @@ internal sealed class OutboxProcessor
 
         await Task.WhenAll(publishTasks);
 
-        // Flush Kafka producer once at the end
-        await _messagePublisher.FlushAsync(stoppingToken);
-
         var publishTime = stepStopwatch.ElapsedMilliseconds;
 
         // Local function to wrap publish + tracking

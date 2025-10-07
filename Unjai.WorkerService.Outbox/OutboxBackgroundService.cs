@@ -61,19 +61,16 @@ public sealed class OutboxBackgroundService : BackgroundService
                 int processed = await outboxProcessor.ExecuteAsync(stoppingToken);
                 var total = Interlocked.Add(ref _totalProcessedMessages, processed);
 
+                _logger.LogInformation(
+                    "Iteration {Iteration} done on thread {ThreadId}: Processed {Processed}, Total processed: {Total}",
+                    iteration,
+                    Environment.CurrentManagedThreadId,
+                    processed,
+                    total);
+
                 if (processed == 0)
                 {
-                    _logger.LogInformation(
-                        "Iteration {Iteration} on thread {ThreadId}: No messages to process, waiting 5 seconds...",
-                        iteration, Environment.CurrentManagedThreadId);
-
                     await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
-                }
-                else
-                {
-                    _logger.LogInformation(
-                        "Iteration {Iteration} done on thread {ThreadId}: Processed {Processed}, Total processed: {Total}",
-                        iteration, Environment.CurrentManagedThreadId, processed, total);
                 }
             }
             catch (OperationCanceledException)

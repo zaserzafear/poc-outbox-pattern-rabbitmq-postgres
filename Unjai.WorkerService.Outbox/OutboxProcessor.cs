@@ -57,10 +57,6 @@ internal sealed class OutboxProcessor
 
         if (outboxMessages.Count == 0)
         {
-            _logger.LogInformation(
-                "Outbox batch done No found. Query time: {QueryTime}ms | Total elapsed: {TotalTime}ms",
-                queryTime,
-                totalStopwatch.ElapsedMilliseconds);
             return 0;
         }
 

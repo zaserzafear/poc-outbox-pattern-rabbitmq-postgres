@@ -1,5 +1,6 @@
 ﻿using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Unjai.Domain.Dtos;
 using Unjai.Domain.Interfaces.Messaging;
 
@@ -11,22 +12,25 @@ internal sealed class KafkaMessagePublisher : IMessagePublisher, IAsyncDisposabl
     private readonly ILogger<KafkaMessagePublisher> _logger;
     private readonly string _topic;
 
-    public KafkaMessagePublisher(ILogger<KafkaMessagePublisher> logger)
+    public KafkaMessagePublisher(
+        ILogger<KafkaMessagePublisher> logger,
+        IOptions<KafkaOptions> kafkaOptions)
     {
         _logger = logger;
-        _topic = "outbox-messages";
+        var options = kafkaOptions.Value;
+        _topic = options.Topic;
 
         var producerConfig = new ProducerConfig
         {
-            BootstrapServers = "localhost:19092,localhost:19093,localhost:19094",
-            Acks = Acks.All,
-            EnableIdempotence = true,
-            LingerMs = 10,
-            BatchSize = 64 * 1024,
-            CompressionType = CompressionType.Snappy,
-            QueueBufferingMaxMessages = 100000,
-            MaxInFlight = 5,
-            MessageTimeoutMs = 10000
+            BootstrapServers = options.BootstrapServers,
+            Acks = Enum.Parse<Acks>(options.Acks, true),
+            EnableIdempotence = options.EnableIdempotence,
+            LingerMs = options.LingerMs,
+            BatchSize = options.BatchSize,
+            CompressionType = Enum.Parse<CompressionType>(options.CompressionType, true),
+            QueueBufferingMaxMessages = options.QueueBufferingMaxMessages,
+            MaxInFlight = options.MaxInFlight,
+            MessageTimeoutMs = options.MessageTimeoutMs
         };
 
         _producer = new ProducerBuilder<string, string>(producerConfig)

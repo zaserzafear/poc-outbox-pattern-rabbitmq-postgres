@@ -68,7 +68,7 @@ internal sealed class OutboxProcessor
 
         foreach (var outboxMessage in outboxMessages)
         {
-            publishTasks.Add(PublishAndTrackAsync(outboxMessage, updateQueue, stoppingToken));
+            publishTasks.Add(PublishAndTrackAsync(outboxMessage.Id, outboxMessage.Type, outboxMessage.Content, updateQueue, stoppingToken));
         }
 
         await Task.WhenAll(publishTasks);
@@ -79,14 +79,14 @@ internal sealed class OutboxProcessor
         var publishTime = stepStopwatch.ElapsedMilliseconds;
 
         // Local function to wrap publish + tracking
-        async Task PublishAndTrackAsync(OutboxMessageDto msg, ConcurrentQueue<OutboxUpdate> updates, CancellationToken ct)
+        async Task PublishAndTrackAsync(Guid id, string type, string content, ConcurrentQueue<OutboxUpdate> updates, CancellationToken ct)
         {
             try
             {
-                await _messagePublisher.PublishAsync(msg, ct);
+                await _messagePublisher.PublishAsync(type, content, ct);
                 updates.Enqueue(new OutboxUpdate
                 {
-                    Id = msg.Id,
+                    Id = id,
                     ProcessedOnUtc = DateTime.UtcNow
                 });
             }
@@ -94,12 +94,12 @@ internal sealed class OutboxProcessor
             {
                 updates.Enqueue(new OutboxUpdate
                 {
-                    Id = msg.Id,
+                    Id = id,
                     ProcessedOnUtc = DateTime.UtcNow,
                     Error = ex.ToString()
                 });
 
-                _logger.LogError(ex, "Failed to publish message {MessageId}", msg.Id);
+                _logger.LogError(ex, "Failed to publish message {MessageId}", id);
             }
         }
 

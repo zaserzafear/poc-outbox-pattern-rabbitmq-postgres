@@ -1,7 +1,6 @@
 ﻿using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Unjai.Domain.Dtos;
 using Unjai.Domain.Interfaces.Messaging;
 
 namespace Unjai.Infrastructure.Messaging;
@@ -44,19 +43,21 @@ internal sealed class KafkaMessagePublisher : IMessagePublisher, IAsyncDisposabl
             .Build();
     }
 
-    public async Task PublishAsync(OutboxMessageDto message, CancellationToken cancellationToken = default)
+    public async Task PublishAsync(string type, string content, CancellationToken cancellationToken = default)
     {
         try
         {
-            await _producer.ProduceAsync(_topic, new Message<string, string>
+            var topicName = $"{_topic}.{type}";
+
+            await _producer.ProduceAsync(topicName, new Message<string, string>
             {
-                Key = message.Id.ToString(),
-                Value = message.Content
+                Key = Guid.NewGuid().ToString(),
+                Value = content,
             }, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to publish message {MessageId}", message.Id);
+            _logger.LogError(ex, "Failed to publish message of type {Type}", type);
             throw;
         }
     }

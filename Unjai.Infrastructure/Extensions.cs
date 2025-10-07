@@ -29,13 +29,8 @@ public static class Extensions
         services.AddScoped<IUsersRepository, UsersRepository>();
     }
 
-    public static void AddMessagingExtension(this IServiceCollection services, Action<KafkaOptions> configure)
+    public static void AddMessagingExtension(this IServiceCollection services)
     {
-        var setting = new KafkaOptions();
-        configure(setting); // apply configuration action
-
-        services.Configure(configure); // register for IOptions<KafkaOptions>
-
-        services.AddSingleton<IMessagePublisher, KafkaMessagePublisher>();
+        services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
     }
 }

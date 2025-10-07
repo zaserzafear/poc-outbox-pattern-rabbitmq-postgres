@@ -1,6 +1,5 @@
 using Npgsql;
 using Unjai.Infrastructure;
-using Unjai.Infrastructure.Messaging;
 using Unjai.WorkerService.Outbox;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -15,21 +14,7 @@ builder.Services.AddSingleton(_ =>
     return new NpgsqlDataSourceBuilder(connectionString).Build();
 });
 
-var kafkaOptions = configuration.GetSection("Kafka").Get<KafkaOptions>()!;
-
-builder.Services.AddMessagingExtension(kafka =>
-{
-    kafka.BootstrapServers = kafkaOptions.BootstrapServers;
-    kafka.Topic = kafkaOptions.Topic;
-    kafka.Acks = kafkaOptions.Acks;
-    kafka.EnableIdempotence = kafkaOptions.EnableIdempotence;
-    kafka.LingerMs = kafkaOptions.LingerMs;
-    kafka.BatchSize = kafkaOptions.BatchSize;
-    kafka.CompressionType = kafkaOptions.CompressionType;
-    kafka.QueueBufferingMaxMessages = kafkaOptions.QueueBufferingMaxMessages;
-    kafka.MaxInFlight = kafkaOptions.MaxInFlight;
-    kafka.MessageTimeoutMs = kafkaOptions.MessageTimeoutMs;
-});
+builder.Services.AddMessagingExtension();
 
 builder.Services.AddSingleton<DatabaseInitializer>();
 builder.Services.AddScoped<OutboxProcessor>();

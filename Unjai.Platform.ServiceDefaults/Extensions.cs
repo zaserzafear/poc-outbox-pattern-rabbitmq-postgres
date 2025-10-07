@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
-using Confluent.Kafka.Extensions.OpenTelemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
@@ -70,8 +69,6 @@ public static class Extensions
                             && !context.Request.Path.StartsWithSegments(SwaggerEndpointPath)
                     )
                     .AddGrpcClientInstrumentation()
-                    .AddHttpClientInstrumentation()
-                    .AddConfluentKafkaInstrumentation()
                     ;
             });
 

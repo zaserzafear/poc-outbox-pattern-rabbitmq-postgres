@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Confluent.Kafka.Extensions.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Unjai.Domain.Dtos;
@@ -41,7 +42,7 @@ internal sealed class KafkaMessagePublisher : IMessagePublisher, IAsyncDisposabl
                 else
                     _logger.LogWarning("Kafka warning: {Error}", e.Reason);
             })
-            .Build();
+            .BuildWithInstrumentation();
     }
 
     public async Task PublishAsync(OutboxMessageDto message, CancellationToken cancellationToken = default)

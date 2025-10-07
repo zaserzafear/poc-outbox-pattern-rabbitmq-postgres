@@ -1,12 +1,14 @@
 using System.Globalization;
 using System.Net;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
+using Confluent.Kafka.Extensions.OpenTelemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -55,7 +57,8 @@ public static class Extensions
             {
                 metrics.AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation();
+                    .AddRuntimeInstrumentation()
+                    ;
             })
             .WithTracing(tracing =>
             {
@@ -68,7 +71,10 @@ public static class Extensions
                             && !context.Request.Path.StartsWithSegments(SwaggerEndpointPath)
                     )
                     .AddGrpcClientInstrumentation()
-                    .AddHttpClientInstrumentation();
+                    .AddHttpClientInstrumentation()
+                    .AddNpgsql()
+                    .AddConfluentKafkaInstrumentation()
+                    ;
             });
 
         builder.AddOpenTelemetryExporters();

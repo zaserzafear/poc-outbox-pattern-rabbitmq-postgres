@@ -20,15 +20,15 @@ public sealed class OutboxBackgroundService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, stoppingToken);
+        //using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        //using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, stoppingToken);
 
         _logger.LogInformation("OutboxBackgroundService started with parallelism {Parallelism}", _maxParallelism);
 
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = _maxParallelism,
-            CancellationToken = linkedCts.Token,
+            CancellationToken = stoppingToken,
         };
 
         try

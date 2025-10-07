@@ -1,13 +1,15 @@
 services:
   postgres:
     image: postgres:18.0
+    container_name: postgres
     hostname: postgres
-    shm_size: 128mb
+    shm_size: 512mb
     restart: unless-stopped
     ports:
       - 5432:5432
     volumes:
-      - ./.container/pg-data:/var/lib/postgresql
+      - ../.container/pg-data:/var/lib/postgresql
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf
     environment:
       TZ: Asia/Bangkok
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres-passwd
@@ -18,12 +20,13 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4
+    container_name: pgadmin
     hostname: pgadmin
     restart: unless-stopped
     ports:
       - 5050:80
     volumes:
-      - ./.container/pgadmin-data:/var/lib/pgadmin
+      - ../.container/pgadmin-data:/var/lib/pgadmin
     environment:
       TZ: Asia/Bangkok
       PGADMIN_DEFAULT_EMAIL: unjai@example.com
@@ -33,6 +36,6 @@ services:
 
 secrets:
   postgres-passwd:
-    file: ./.secret/postgres-passwd.txt
+    file: ../.secret/postgres-passwd.txt
   pgadmin-passwd:
-    file: ./.secret/pgadmin-passwd.txt
+    file: ../.secret/pgadmin-passwd.txt

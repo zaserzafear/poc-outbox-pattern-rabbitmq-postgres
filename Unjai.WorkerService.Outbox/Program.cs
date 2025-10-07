@@ -1,4 +1,5 @@
 using Npgsql;
+using Unjai.Infrastructure;
 using Unjai.WorkerService.Outbox;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -13,6 +14,7 @@ builder.Services.AddSingleton(_ =>
     return new NpgsqlDataSourceBuilder(connectionString).Build();
 });
 
+builder.Services.AddMessagingExtension();
 builder.Services.AddSingleton<DatabaseInitializer>();
 builder.Services.AddScoped<OutboxProcessor>();
 builder.Services.AddHostedService<OutboxBackgroundService>();

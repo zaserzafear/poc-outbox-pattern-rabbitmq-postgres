@@ -5,6 +5,7 @@ using System.Globalization;
 using Dapper;
 using Npgsql;
 using Unjai.Domain.Dtos;
+using Unjai.Domain.Interfaces.Messaging;
 
 namespace Unjai.WorkerService.Outbox;
 
@@ -12,18 +13,21 @@ internal sealed class OutboxProcessor
 {
     private readonly ILogger<OutboxProcessor> _logger;
     private readonly NpgsqlDataSource _dataSource;
+    private readonly IMessagePublisher _messagePublisher;
 
     private readonly int _readDbBatchSize;
 
     public OutboxProcessor(
         ILogger<OutboxProcessor> logger,
         IConfiguration configuration,
-        NpgsqlDataSource dataSource)
+        NpgsqlDataSource dataSource,
+        IMessagePublisher messagePublisher)
     {
         _logger = logger;
         _dataSource = dataSource;
+        _messagePublisher = messagePublisher;
 
-        _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 500);
+        _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 1000);
     }
 
     public async Task<int> ExecuteAsync(CancellationToken stoppingToken = default)
@@ -60,35 +64,48 @@ internal sealed class OutboxProcessor
             return 0;
         }
 
-        // Step 2. publish batches to messaing and store updateQueue
+        // Step 2. publish batches to messaging and store updateQueue
         var updateQueue = new ConcurrentQueue<OutboxUpdate>();
         stepStopwatch.Restart();
 
+        var publishTasks = new List<Task>();
+
         foreach (var outboxMessage in outboxMessages)
+        {
+            publishTasks.Add(PublishAndTrackAsync(outboxMessage, updateQueue, stoppingToken));
+        }
+
+        await Task.WhenAll(publishTasks);
+
+        // Flush Kafka producer once at the end
+        await _messagePublisher.FlushAsync(stoppingToken);
+
+        var publishTime = stepStopwatch.ElapsedMilliseconds;
+
+        // Local function to wrap publish + tracking
+        async Task PublishAndTrackAsync(OutboxMessageDto msg, ConcurrentQueue<OutboxUpdate> updates, CancellationToken ct)
         {
             try
             {
-                updateQueue.Enqueue(new OutboxUpdate
+                await _messagePublisher.PublishAsync(msg, ct);
+                updates.Enqueue(new OutboxUpdate
                 {
-                    Id = outboxMessage.Id,
+                    Id = msg.Id,
                     ProcessedOnUtc = DateTime.UtcNow
                 });
             }
             catch (Exception ex)
             {
-                updateQueue.Enqueue(new OutboxUpdate
+                updates.Enqueue(new OutboxUpdate
                 {
-                    Id = outboxMessage.Id,
+                    Id = msg.Id,
                     ProcessedOnUtc = DateTime.UtcNow,
                     Error = ex.ToString()
                 });
 
-                _logger.LogError(ex, "Failed to publish batch. {Error}", ex.ToString());
+                _logger.LogError(ex, "Failed to publish message {MessageId}", msg.Id);
             }
         }
-
-
-        var publishTime = stepStopwatch.ElapsedMilliseconds;
 
         // Step 3. Bulk update processed messages
         stepStopwatch.Restart();

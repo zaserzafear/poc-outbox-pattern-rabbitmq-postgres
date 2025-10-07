@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Unjai.Domain.Interfaces.Messaging;
 using Unjai.Domain.Interfaces.Repositories;
 using Unjai.Infrastructure.Database;
+using Unjai.Infrastructure.Messaging;
 using Unjai.Infrastructure.Repositories;
 
 namespace Unjai.Infrastructure;
@@ -25,5 +27,10 @@ public static class Extensions
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUsersRepository, UsersRepository>();
+    }
+
+    public static void AddMessagingExtension(this IServiceCollection services)
+    {
+        services.AddSingleton<IMessagePublisher, KafkaMessagePublisher>();
     }
 }

@@ -44,11 +44,10 @@ internal sealed class DatabaseInitializer(
         // Step 2: COPY with binary importer
         logger.LogInformation("Seeding 2 million records to outbox_messages table.");
         await using (var writer = await connection.BeginBinaryImportAsync(
-            "COPY outbox_messages (id, type, content, occurred_on_utc) FROM STDIN (FORMAT BINARY)", stoppingToken))
+            "COPY outbox_messages (type, content, occurred_on_utc) FROM STDIN (FORMAT BINARY)", stoppingToken))
         {
             for (int i = 0; i < TotalRecords; i++)
             {
-                var id = Guid.NewGuid();
                 var userId = Guid.NewGuid();
 
                 var content = new
@@ -59,7 +58,6 @@ internal sealed class DatabaseInitializer(
                 };
 
                 await writer.StartRowAsync(stoppingToken);
-                await writer.WriteAsync(id, NpgsqlTypes.NpgsqlDbType.Uuid, stoppingToken);
                 await writer.WriteAsync(typeName, NpgsqlTypes.NpgsqlDbType.Text, stoppingToken);
                 await writer.WriteAsync(JsonSerializer.Serialize(content), NpgsqlTypes.NpgsqlDbType.Jsonb, stoppingToken);
                 await writer.WriteAsync(now, NpgsqlTypes.NpgsqlDbType.TimestampTz, stoppingToken);

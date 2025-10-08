@@ -30,6 +30,7 @@ public sealed class UserLoggedInBackgroundService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var channel = await _rabbitMqConnectionFactory.CreateChannel();
+        await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1000, global: false, stoppingToken);
 
         await channel.ExchangeDeclareAsync(_rabbitMqOptions.ExchangeName, _rabbitMqOptions.ExchangeType, durable: true, cancellationToken: stoppingToken);
 

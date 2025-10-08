@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
@@ -12,6 +13,9 @@ internal sealed class RabbitMqPublisher : IMessagePublisher, IAsyncDisposable
     private readonly IConnection _connection;
     private readonly IChannel _channel;
     private readonly string _exchange;
+
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _queueLocks = new();
+    private readonly ConcurrentDictionary<string, bool> _declaredQueues = new();
 
     public RabbitMqPublisher(
         ILogger<RabbitMqPublisher> logger,
@@ -39,6 +43,44 @@ internal sealed class RabbitMqPublisher : IMessagePublisher, IAsyncDisposable
 
     public async Task PublishAsync(string type, string content, CancellationToken cancellationToken = default)
     {
+        // Get or create semaphore
+        var semaphore = _queueLocks.GetOrAdd(type, _ => new SemaphoreSlim(1, 1));
+
+        // Declare + bind queue
+        if (!_declaredQueues.ContainsKey(type))
+        {
+            await semaphore.WaitAsync(cancellationToken);
+            try
+            {
+                if (!_declaredQueues.ContainsKey(type))
+                {
+                    await _channel.QueueDeclareAsync(
+                        queue: type,
+                        durable: true,
+                        exclusive: false,
+                        autoDelete: false,
+                        arguments: null,
+                        cancellationToken: cancellationToken
+                    );
+
+                    await _channel.QueueBindAsync(
+                        queue: type,
+                        exchange: _exchange,
+                        routingKey: type,
+                        arguments: null,
+                        cancellationToken: cancellationToken
+                    );
+
+                    _declaredQueues[type] = true;
+                }
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        }
+
+        // Publish message
         var body = Encoding.UTF8.GetBytes(content);
 
         var props = new BasicProperties();
@@ -52,8 +94,7 @@ internal sealed class RabbitMqPublisher : IMessagePublisher, IAsyncDisposable
             mandatory: true,
             basicProperties: props,
             body: body,
-            cancellationToken
-        );
+            cancellationToken);
     }
 
     public async ValueTask DisposeAsync()

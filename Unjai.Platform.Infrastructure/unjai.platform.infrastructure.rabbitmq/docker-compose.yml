@@ -3,15 +3,13 @@ services:
     image: rabbitmq:4-management
     container_name: rabbitmq
     hostname: rabbitmq
+    restart: unless-stopped
     ports:
       - 5672:5672
       - 15672:15672
     volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+      - ../.container/rabbitmq-data:/var/lib/rabbitmq
     environment:
       TZ: Asia/Bangkok
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
-
-volumes:
-  rabbitmq-data:

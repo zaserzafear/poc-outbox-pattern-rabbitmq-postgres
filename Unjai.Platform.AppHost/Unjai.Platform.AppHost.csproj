@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Unjai.Api\Unjai.Api.csproj" />
     <ProjectReference Include="..\Unjai.Mvc\Unjai.Mvc.csproj" />
+    <ProjectReference Include="..\Unjai.WorkerService.Inbox\Unjai.WorkerService.Inbox.csproj" />
     <ProjectReference Include="..\Unjai.WorkerService.Outbox\Unjai.WorkerService.Outbox.csproj" />
   </ItemGroup>
 

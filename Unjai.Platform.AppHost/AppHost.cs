@@ -11,4 +11,7 @@ builder.AddProject<Projects.Unjai_Mvc>("unjai-mvc")
 builder.AddProject<Projects.Unjai_WorkerService_Outbox>("unjai-workerservice-outbox")
     .WithEnvironment("ConnectionStrings__UnjaiDb", builder.Configuration.GetConnectionString("UnjaiDb"));
 
+builder.AddProject<Projects.Unjai_WorkerService_Inbox>("unjai-workerservice-inbox")
+    .WithEnvironment("ConnectionStrings__UnjaiDb", builder.Configuration.GetConnectionString("UnjaiDb"));
+
 await builder.Build().RunAsync();

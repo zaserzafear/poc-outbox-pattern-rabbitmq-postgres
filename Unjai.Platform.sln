@@ -39,6 +39,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Domain", "Unjai.Domai
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.Infrastructure", "Unjai.Infrastructure\Unjai.Infrastructure.csproj", "{E27D73E0-B864-455C-A166-6DED4ACE0358}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unjai.WorkerService.Inbox", "Unjai.WorkerService.Inbox\Unjai.WorkerService.Inbox.csproj", "{1F73021A-CADC-421E-A42E-67BB9028465A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -81,6 +83,10 @@ Global
 		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E27D73E0-B864-455C-A166-6DED4ACE0358}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F73021A-CADC-421E-A42E-67BB9028465A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F73021A-CADC-421E-A42E-67BB9028465A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F73021A-CADC-421E-A42E-67BB9028465A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F73021A-CADC-421E-A42E-67BB9028465A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -95,6 +101,7 @@ Global
 		{790F445A-3BE9-4351-B995-EFF6D430088E} = {D3BA7DF8-FD6B-4685-9E82-2255E9844340}
 		{588FA87F-35C9-439C-82CA-3D70C594AC0D} = {F8D97773-64CA-44F9-9A49-C125C01B288B}
 		{E27D73E0-B864-455C-A166-6DED4ACE0358} = {F3B20D7D-12DA-4485-BA9A-12E537F690A0}
+		{1F73021A-CADC-421E-A42E-67BB9028465A} = {7162E1E4-4FD6-4DCD-B06D-AFEF7A41A17E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {459C4670-F1F2-430B-96CC-0FC99DE4CEAF}

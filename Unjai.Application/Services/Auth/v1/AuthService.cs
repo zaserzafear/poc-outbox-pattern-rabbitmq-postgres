@@ -4,8 +4,8 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Unjai.Contracts.Auth.v1;
-using Unjai.Contracts.Events.Users;
-using Unjai.Domain.Entities;
+using Unjai.Domain.Entities.Users;
+using Unjai.Domain.Entities.Users.DomainEvents.v1;
 using Unjai.Domain.Interfaces.Repositories;
 
 namespace Unjai.Application.Services.Auth.v1;
@@ -33,7 +33,7 @@ public sealed class AuthService
             return null;
         }
 
-        unitOfWork.AddOutboxMessage(new LoginIntegrationEvent(user.Id, user.Email, DateTime.UtcNow));
+        unitOfWork.AddOutboxMessage(new UserLoggedInEvent(user.Id, user.Email, DateTime.UtcNow));
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var accessToken = GenerateJwt(user);

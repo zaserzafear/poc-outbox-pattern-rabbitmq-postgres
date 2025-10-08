@@ -38,7 +38,7 @@ internal sealed class DatabaseInitializer(
             await cmd.ExecuteNonQueryAsync(stoppingToken);
         }
 
-        var typeName = "Unjai.Contracts.Events.Users.LoginIntegrationEvent";
+        string typeName = typeof(Domain.Entities.Users.DomainEvents.v1.UserLoggedInEvent).FullName!;
         var now = DateTime.UtcNow;
 
         // Step 2: COPY with binary importer

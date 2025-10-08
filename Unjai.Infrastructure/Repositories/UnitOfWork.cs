@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Unjai.Domain.Entities;
+using Unjai.Domain.Entities.OutboxMessages;
 using Unjai.Domain.Interfaces.Repositories;
 using Unjai.Domain.Primitives;
 using Unjai.Infrastructure.Database;

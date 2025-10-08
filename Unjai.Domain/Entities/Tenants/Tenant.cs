@@ -1,6 +1,6 @@
 ﻿using Unjai.Domain.Primitives;
 
-namespace Unjai.Domain.Entities;
+namespace Unjai.Domain.Entities.Tenants;
 
 public sealed class Tenant : EntityBase
 {

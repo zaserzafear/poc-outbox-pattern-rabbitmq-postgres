@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Unjai.Domain.Entities;
+using Unjai.Domain.Entities.OutboxMessages;
 using Unjai.Domain.Primitives;
 
 namespace Unjai.Infrastructure.Database;

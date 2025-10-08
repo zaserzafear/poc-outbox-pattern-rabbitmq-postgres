@@ -13,7 +13,7 @@ internal sealed class OutboxProcessor
 {
     private readonly ILogger<OutboxProcessor> _logger;
     private readonly NpgsqlDataSource _dataSource;
-    private readonly IMessagePublisher _messagePublisher;
+    private readonly IEventPublisher _eventPublisher;
 
     private readonly int _readDbBatchSize;
 
@@ -21,12 +21,11 @@ internal sealed class OutboxProcessor
         ILogger<OutboxProcessor> logger,
         IConfiguration configuration,
         NpgsqlDataSource dataSource,
-        IMessagePublisher messagePublisher)
+        IEventPublisher eventPublisher)
     {
         _logger = logger;
         _dataSource = dataSource;
-        _messagePublisher = messagePublisher;
-
+        _eventPublisher = eventPublisher;
         _readDbBatchSize = configuration.GetValue<int>("OutboxMessage:ReadDbBatchSize", 1000);
     }
 
@@ -80,7 +79,7 @@ internal sealed class OutboxProcessor
         {
             try
             {
-                await _messagePublisher.PublishAsync(type, content, ct);
+                await _eventPublisher.PublishAsync(type, content, ct);
                 updates.Enqueue(new OutboxUpdate
                 {
                     Id = id,

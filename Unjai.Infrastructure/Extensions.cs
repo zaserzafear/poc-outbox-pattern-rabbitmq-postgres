@@ -31,6 +31,7 @@ public static class Extensions
 
     public static void AddMessagingExtension(this IServiceCollection services)
     {
-        services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
+        services.AddSingleton<RabbitMqConnectionFactory>();
+        services.AddSingleton<IEventPublisher, RabbitMqMessaging>();
     }
 }

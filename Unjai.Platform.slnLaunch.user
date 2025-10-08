@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Run Outbox And Inbox",
+    "Projects": [
+      {
+        "Path": "Unjai.WorkerService.Outbox\\Unjai.WorkerService.Outbox.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Unjai.WorkerService.Inbox\\Unjai.WorkerService.Inbox.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

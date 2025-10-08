@@ -1,4 +1,4 @@
-﻿namespace Unjai.Domain.Entities;
+﻿namespace Unjai.Domain.Entities.OutboxMessages;
 
 public class OutboxMessage
 {

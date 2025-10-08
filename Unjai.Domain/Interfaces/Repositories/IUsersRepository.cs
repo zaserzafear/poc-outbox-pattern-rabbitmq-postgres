@@ -1,4 +1,4 @@
-﻿using Unjai.Domain.Entities;
+﻿using Unjai.Domain.Entities.Users;
 
 namespace Unjai.Domain.Interfaces.Repositories;
 
